@@ -68,6 +68,25 @@ canvas.eq{height:170px;background:#0f1715;margin:6px 0 10px}
 .peq .new{grid-column:1/-1;font-size:12px;color:#ffb648}
 #copyBox{width:100%;height:160px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,monospace}
 .hist .c{display:inline-block;background:#22302c;border-radius:6px;padding:0 6px;margin-left:6px;font-size:12px;font-weight:600;color:var(--acc)}
+.fi{flex:1;font:inherit;font-size:16px;background:#0f1715;border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:9px 10px}
+.ask{position:sticky;bottom:0;background:var(--bg);padding:8px 0 4px;border-top:1px solid var(--line)}
+.ask textarea{width:100%;font:inherit;font-size:16px;background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:12px;padding:10px;resize:vertical}
+.cam{display:inline-flex;align-items:center;cursor:pointer}
+#talk.on{background:var(--red);color:#fff}
+.shot{display:flex;gap:10px;align-items:center;background:var(--panel);border-radius:12px;padding:8px;margin:8px 0}
+.shot img{width:72px;height:72px;object-fit:cover;border-radius:8px}
+.shot .lab{flex:1}
+#chat .u{background:#22302c;border-radius:12px 12px 2px 12px;padding:9px 12px;margin:10px 0 10px 40px;white-space:pre-wrap}
+#chat .u small{display:block;color:var(--mute);font-size:12px;margin-top:4px}
+#chat .a{background:var(--panel);border:1px solid var(--line);border-radius:12px 12px 12px 2px;padding:12px;margin:10px 40px 10px 0}
+#chat .a .see{color:var(--mute);font-size:14px;margin-bottom:8px}
+#chat .a ol{margin:0;padding-left:20px}#chat .a li{margin-bottom:8px}
+#chat .a .ch{color:var(--acc);font-weight:700}
+#chat .a .to{color:#ffb648;font-weight:700}
+#chat .a .why{display:block;color:var(--mute);font-size:13px}
+#chat .a .nt{margin-top:8px;font-size:14px}
+#chat .e{color:var(--red);margin:10px 0}
+#chat .w{color:var(--mute);margin:10px 0}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -82,7 +101,7 @@ canvas.eq{height:170px;background:#0f1715;margin:6px 0 10px}
     <button class="go" id="go">Bắt đầu</button>
   </div>
 
-  <div class="tabs"><button class="on" data-tab="main">Dò hú</button><button data-tab="mixer">Mixer ảo</button><button data-tab="guide">Hướng dẫn</button></div>
+  <div class="tabs"><button class="on" data-tab="main">Dò hú</button><button data-tab="ai">Trợ lý</button><button data-tab="mixer">Mixer ảo</button><button data-tab="guide">Hướng dẫn</button></div>
 
   <section id="tab-main">
     <div class="row chip"><span class="lab">Đang chỉnh kênh</span><select id="actSel"></select><span class="lab" id="actInfo"></span></div>
@@ -103,6 +122,28 @@ canvas.eq{height:170px;background:#0f1715;margin:6px 0 10px}
     <h3><span>Các tần số đã hú (<span id="cnt">0</span>)</span><span class="sp"></span><button class="lk" id="clr">Xoá hết</button></h3>
     <ul class="hist" id="hist"></ul>
     <div class="empty" id="empty">Chưa có tần số nào.</div>
+  </section>
+
+  <section id="tab-ai" hidden>
+    <div class="card" id="keyBox">
+      <h2>Cài Gemini (một lần)</h2>
+      <p class="lab">Key chỉ lưu trên máy này. Lấy key tại aistudio.google.com → Get API key.</p>
+      <div class="row"><input id="gKey" class="fi" type="password" autocomplete="off" placeholder="Dán Gemini API key"></div>
+      <div class="row"><input id="gModel" class="fi" placeholder="gemini-3.8-flash"><button class="go" id="gSave">Lưu</button></div>
+    </div>
+    <div class="row"><span class="lab" id="aiMeas">Số đo: chưa bật đo micro. Bấm Bắt đầu để kèm số đo thật.</span></div>
+    <div id="chat"></div>
+    <div class="shot" id="shot" hidden><img id="shotImg" alt="Ảnh mixer"><span class="lab" id="shotInfo"></span><button class="lk" id="shotX">Bỏ ảnh</button></div>
+    <div class="ask">
+      <textarea id="aiTxt" rows="2" placeholder="Nói hoặc gõ cảm nhận, vd: nghe hơi ù, đi gần loa thì rít"></textarea>
+      <div class="row">
+        <label class="btn2 cam">📷 Chụp mixer<input type="file" id="cam" accept="image/*" capture="environment" hidden></label>
+        <button class="btn2" id="talk">🎤 Nói</button>
+        <span class="sp"></span>
+        <button class="go" id="aiSend">Gửi</button>
+      </div>
+      <div class="row"><button class="lk" id="aiNew">Bắt đầu cuộc mới</button><span class="sp"></span><button class="lk" id="aiKey">Đổi key</button></div>
+    </div>
   </section>
 
   <section id="tab-mixer" hidden>
@@ -295,7 +336,78 @@ canvas.eq{height:170px;background:#0f1715;margin:6px 0 10px}
     return lines.join('\n');
   }
 
-  G.DoHu = { BANDS, LABELS, SENS, bandLabel, nearestBand, cutDb, detectPeaks, Tracker, mergeHistory, advice, fmtHz,
+  // ---------- trợ lý chỉnh (Gemini) ----------
+  function bandLevels(db, binHz) {
+    return BANDS.map(fc => {
+      const a = Math.max(1, Math.floor(fc * Math.pow(2, -1 / 6) / binHz)), b = Math.min(db.length - 1, Math.ceil(fc * Math.pow(2, 1 / 6) / binHz));
+      if (a > b) return -Infinity;
+      let s = 0; for (let i = a; i <= b; i++) s += Math.pow(10, db[i] / 10);
+      return 10 * Math.log10(s);
+    });
+  }
+
+  function summarizeMeasure(levels, recent) {
+    const out = [];
+    if (!levels) out.push('Số đo: chưa bật đo micro.');
+    else {
+      const v = levels.map((x, i) => ({ x, i })).filter(o => isFinite(o.x) && BANDS[o.i] >= 63 && BANDS[o.i] <= 12500);
+      const med = median(v.map(o => o.x));
+      const sgn = d => (d >= 0 ? '+' : '−') + Math.abs(Math.round(d));
+      const fmt = o => `${BANDS[o.i] >= 1000 ? LABELS[o.i] : LABELS[o.i] + ' Hz'} ${sgn(o.x - med)} dB`;
+      const hi = v.filter(o => o.x - med >= 6).sort((a, b) => b.x - a.x).slice(0, 4);
+      const lo = v.filter(o => o.x - med <= -10).sort((a, b) => a.x - b.x).slice(0, 3);
+      out.push('Số đo micro điện thoại vài giây gần nhất (so với mức trung bình các dải):');
+      out.push(hi.length ? 'Dải nổi: ' + hi.map(fmt).join(', ') + '.' : 'Không có dải nào nổi rõ.');
+      if (lo.length) out.push('Dải yếu: ' + lo.map(fmt).join(', ') + '.');
+    }
+    if (recent && recent.length) out.push('Hú gần đây: ' + recent.slice(0, 5).map(h => `${fmtHz(h.hz).replace(',00', '')} (${h.ch ? h.ch + ', ' : ''}${h.count} lần)`).join(', ') + '.');
+    return out.join('\n');
+  }
+
+  const SYS = `Bạn là kỹ thuật viên âm thanh hội trường, hướng dẫn một người KHÔNG chuyên chỉnh mixer số Sinlab A20pro (hội trường công ty, chủ yếu mic phát biểu: CH1–4 mic cầm tay không dây, CH8–10 mic cổ ngỗng, CH12 laptop).
+Mỗi lượt bạn nhận: ảnh chụp màn hình/bàn mixer hiện tại (nếu có), cảm nhận của người dùng, và số đo từ micro điện thoại.
+Quy tắc:
+- Chỉ dựa vào những gì THẤY RÕ trong ảnh. Ghi trong "thay_trong_anh" bạn thấy kênh nào, nút/thông số nào đang ở giá trị bao nhiêu. Không chắc thì nói "không rõ" và bảo chụp lại gần hơn.
+- Tối đa 3 việc mỗi lượt, việc quan trọng nhất trước. Mỗi việc: kênh, nút/thông số cụ thể như trên màn hình, giá trị hiện tại ("tu"), giá trị nên đặt ("den"), lý do ngắn.
+- Chỉnh vừa phải: EQ mỗi lần không quá ±3–6 dB, fader/gain từng 2–3 dB. Ưu tiên cắt hơn tăng. Đang hú thì trước hết hạ fader/gain.
+- Kết hợp cảm nhận người dùng với số đo; nếu mâu thuẫn thì nói rõ.
+- "ghi_chu": 1–2 câu, nhắc chỉnh xong nói thử và báo lại cảm nhận.
+- Tiếng Việt, ngắn gọn, dễ hiểu. Trả về đúng JSON theo schema.`;
+
+  const SCHEMA = {
+    type: 'OBJECT',
+    properties: {
+      thay_trong_anh: { type: 'STRING' },
+      viec: { type: 'ARRAY', items: { type: 'OBJECT', properties: {
+        kenh: { type: 'STRING' }, nut: { type: 'STRING' }, tu: { type: 'STRING' }, den: { type: 'STRING' }, ly_do: { type: 'STRING' } },
+        required: ['kenh', 'nut', 'den', 'ly_do'] } },
+      ghi_chu: { type: 'STRING' }
+    },
+    required: ['thay_trong_anh', 'viec', 'ghi_chu']
+  };
+
+  function buildRequest({ text, imageB64, imageNote, measure, history }) {
+    const contents = (history || []).map(h => ({ role: h.role, parts: [{ text: h.text }] }));
+    const parts = [];
+    if (imageB64) parts.push({ inline_data: { mime_type: 'image/jpeg', data: imageB64 } });
+    parts.push({ text: `Cảm nhận của tôi: ${text || '(không nói gì thêm)'}\n${imageB64 ? (imageNote || 'Ảnh mixer mới chụp.') : 'Lượt này không có ảnh mixer.'}\n${measure || ''}` });
+    contents.push({ role: 'user', parts });
+    return {
+      systemInstruction: { parts: [{ text: SYS }] },
+      contents,
+      generationConfig: { responseMimeType: 'application/json', responseSchema: SCHEMA, temperature: 0.3 }
+    };
+  }
+
+  function parseReply(s) {
+    const t = String(s || '').replace(/^\s*```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+    try {
+      const j = JSON.parse(t);
+      return { thay: j.thay_trong_anh || '', viec: Array.isArray(j.viec) ? j.viec : [], ghichu: j.ghi_chu || '' };
+    } catch (e) { return { thay: '', viec: [], ghichu: String(s || '').trim() }; }
+  }
+
+  G.DoHu = { bandLevels, summarizeMeasure, buildRequest, parseReply, BANDS, LABELS, SENS, bandLabel, nearestBand, cutDb, detectPeaks, Tracker, mergeHistory, advice, fmtHz,
     MAX_PEQ, MAX_CUT, Q_DEF, peqGainDb, curveDb, newChannel, defaultMixer, applyFeedback, mainSuggestions, exportText };
 })(typeof globalThis !== 'undefined' ? globalThis : window);
 </script>
@@ -369,7 +481,7 @@ canvas.eq{height:170px;background:#0f1715;margin:6px 0 10px}
   });
   document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
     document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
-    ['main', 'mixer', 'guide'].forEach(t => { $('tab-' + t).hidden = b.dataset.tab !== t; });
+    ['main', 'ai', 'mixer', 'guide'].forEach(t => { $('tab-' + t).hidden = b.dataset.tab !== t; });
     sizeCanvas(); renderMixer();
   }));
 
@@ -507,6 +619,7 @@ canvas.eq{height:170px;background:#0f1715;margin:6px 0 10px}
     }
     drawFrame(binHz);
     if (!$('tab-mixer').hidden) drawEq(binHz);
+    feedBands(binHz);
   }
 
   // ---------- mixer ảo ----------
@@ -622,6 +735,142 @@ canvas.eq{height:170px;background:#0f1715;margin:6px 0 10px}
     eg.fillStyle = '#ffb648';
     a.peq.forEach((b, i) => { const x = xf(b.hz), y = yd(Math.max(-15, b.gain)); eg.beginPath(); eg.arc(x, y, 4, 0, 7); eg.fill(); eg.fillText(i + 1, x - 3, y + 15); });
   }
+
+  // ---------- trợ lý chỉnh ----------
+  const GKEY = 'dohu.gem', CKEY = 'dohu.chat', DEF_MODEL = 'gemini-3.8-flash';
+  let gem = { key: '', model: DEF_MODEL }, chat = [], shot = null, bandAcc = [], rec = null, busy = false;
+  try { gem = Object.assign(gem, JSON.parse(localStorage.getItem(GKEY) || '{}')); } catch (e) { }
+  try { const c = JSON.parse(localStorage.getItem(CKEY) || '[]'); if (Array.isArray(c)) chat = c; } catch (e) { }
+  const saveChat = () => { try { localStorage.setItem(CKEY, JSON.stringify(chat.slice(-30))); } catch (e) { } };
+  const hhmm = t => new Date(t).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+
+  function showKeyBox(force) { $('keyBox').hidden = !force && !!gem.key; $('gModel').value = gem.model || DEF_MODEL; }
+  $('gSave').addEventListener('click', () => {
+    const k = $('gKey').value.trim();
+    if (k) gem.key = k;
+    gem.model = $('gModel').value.trim() || DEF_MODEL;
+    try { localStorage.setItem(GKEY, JSON.stringify(gem)); } catch (e) { }
+    $('gKey').value = ''; showKeyBox(!gem.key);
+  });
+  $('aiKey').addEventListener('click', () => showKeyBox(true));
+
+  // số đo: gom mức 31 dải trong ~4 giây gần nhất
+  let bandTick = 0;
+  function feedBands(binHz) {
+    if (++bandTick % 6) return;
+    bandAcc.push({ t: performance.now(), lv: D.bandLevels(freq, binHz) });
+    const cut = performance.now() - 4000; while (bandAcc.length && bandAcc[0].t < cut) bandAcc.shift();
+  }
+  function measureLevels() {
+    if (!stream || !bandAcc.length) return null;
+    return D.BANDS.map((_, i) => 10 * Math.log10(bandAcc.reduce((s, x) => s + Math.pow(10, x.lv[i] / 10), 0) / bandAcc.length));
+  }
+  function measureText() {
+    const recent = hist.filter(h => Date.now() - h.last < 10 * 60 * 1000);
+    return D.summarizeMeasure(measureLevels(), recent);
+  }
+  setInterval(() => { if (!$('tab-ai').hidden) $('aiMeas').textContent = stream ? 'Đang đo micro, số đo sẽ được gửi kèm.' : 'Số đo: chưa bật đo micro. Bấm Bắt đầu để kèm số đo thật.'; }, 1000);
+
+  // ảnh mixer
+  $('cam').addEventListener('change', async e => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (!f) return;
+    try {
+      const bmp = await createImageBitmap(f);
+      const sc = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas'); c.width = Math.round(bmp.width * sc); c.height = Math.round(bmp.height * sc);
+      c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+      const url = c.toDataURL('image/jpeg', 0.85);
+      shot = { url, b64: url.split(',')[1], t: Date.now() };
+      $('shotImg').src = url; $('shotInfo').textContent = 'Ảnh mixer lúc ' + hhmm(shot.t) + ' sẽ gửi kèm.'; $('shot').hidden = false;
+    } catch (err) { addMsg({ role: 'err', text: 'Không đọc được ảnh, anh chụp lại giúp em.' }); }
+  });
+  $('shotX').addEventListener('click', () => { shot = null; $('shot').hidden = true; });
+
+  // nói thành chữ
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) $('talk').hidden = true;
+  $('talk').addEventListener('click', () => {
+    if (rec) { rec.stop(); return; }
+    rec = new SR(); rec.lang = 'vi-VN'; rec.interimResults = true; rec.continuous = false;
+    const base = $('aiTxt').value ? $('aiTxt').value.trim() + ' ' : '';
+    rec.onresult = ev => { let t = ''; for (const r of ev.results) t += r[0].transcript; $('aiTxt').value = base + t; };
+    rec.onerror = ev => { addMsg({ role: 'err', text: ev.error === 'not-allowed' ? 'Chưa cho phép micro để nói thành chữ.' : 'Không nghe được giọng nói (' + ev.error + '). Anh gõ chữ thay nhé.' }); };
+    rec.onend = () => { rec = null; $('talk').classList.remove('on'); $('talk').textContent = '🎤 Nói'; };
+    try { rec.start(); $('talk').classList.add('on'); $('talk').textContent = '■ Dừng'; } catch (e) { rec = null; }
+  });
+
+  function addMsg(m) { chat.push(m); saveChat(); renderChat(); }
+  function renderChat() {
+    const box = $('chat'); box.textContent = '';
+    if (!chat.length) { const w = document.createElement('div'); w.className = 'w'; w.textContent = 'Chụp mixer, nói thử vào mic, rồi kể cảm nhận. Em sẽ chỉ chỉnh nút nào.'; box.appendChild(w); }
+    chat.forEach(m => {
+      const d = document.createElement('div');
+      if (m.role === 'user') {
+        d.className = 'u'; d.textContent = m.text || '(không nói gì thêm)';
+        const s = document.createElement('small'); s.textContent = (m.img ? '📷 kèm ảnh mixer · ' : '') + (m.meas ? 'kèm số đo · ' : '') + hhmm(m.t); d.appendChild(s);
+      } else if (m.role === 'model') {
+        const r = D.parseReply(m.text); d.className = 'a';
+        if (r.thay) { const s = document.createElement('div'); s.className = 'see'; s.textContent = 'Em thấy trong ảnh: ' + r.thay; d.appendChild(s); }
+        if (r.viec.length) {
+          const ol = document.createElement('ol');
+          r.viec.forEach(v => {
+            const li = document.createElement('li');
+            const a = document.createElement('span'); a.className = 'ch'; a.textContent = [v.kenh, v.nut].filter(Boolean).join(' · ') + ': ';
+            const b = document.createElement('span'); b.className = 'to'; b.textContent = (v.tu ? v.tu + ' → ' : '') + (v.den || '');
+            const c = document.createElement('span'); c.className = 'why'; c.textContent = v.ly_do || '';
+            li.append(a, b, c); ol.appendChild(li);
+          });
+          d.appendChild(ol);
+        }
+        if (r.ghichu) { const n = document.createElement('div'); n.className = 'nt'; n.textContent = r.ghichu; d.appendChild(n); }
+      } else if (m.role === 'wait') { d.className = 'w'; d.textContent = m.text; }
+      else { d.className = 'e'; d.textContent = m.text; }
+      box.appendChild(d);
+    });
+    box.lastElementChild && box.lastElementChild.scrollIntoView({ block: 'nearest' });
+  }
+
+  $('aiNew').addEventListener('click', () => { chat = []; saveChat(); renderChat(); });
+
+  $('aiSend').addEventListener('click', async () => {
+    if (busy) return;
+    if (!gem.key) { showKeyBox(true); $('gKey').focus(); return; }
+    if (rec) rec.stop();
+    const text = $('aiTxt').value.trim();
+    if (!text && !shot) { $('aiTxt').focus(); return; }
+    const meas = measureText(), img = shot;
+    const history = chat.filter(m => m.role === 'user' || m.role === 'model').slice(-8)
+      .map(m => ({ role: m.role, text: m.role === 'user' ? `Cảm nhận: ${m.text || ''}\n${m.meas || ''}` : m.text }));
+    const body = D.buildRequest({ text, imageB64: img && img.b64, imageNote: img && `Ảnh mixer chụp lúc ${hhmm(img.t)}.`, measure: meas, history });
+    addMsg({ role: 'user', text, img: !!img, meas, t: Date.now() });
+    $('aiTxt').value = ''; shot = null; $('shot').hidden = true;
+    busy = true; $('aiSend').disabled = true;
+    chat.push({ role: 'wait', text: 'Em đang xem…' }); renderChat();
+    let reply = null, err = '';
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(gem.model || DEF_MODEL)}:generateContent`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': gem.key }, body: JSON.stringify(body)
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) {
+        const msg = (j.error && j.error.message) || '';
+        err = r.status === 400 && /key/i.test(msg) ? 'Gemini API key không đúng. Bấm "Đổi key" để nhập lại.'
+          : r.status === 404 ? `Không có model "${gem.model}". Bấm "Đổi key" và sửa tên model.`
+          : r.status === 429 ? 'Gemini đang hết lượt miễn phí, chờ 1 phút rồi gửi lại.'
+          : `Gemini báo lỗi ${r.status}: ${msg.slice(0, 160)}`;
+      } else {
+        reply = ((j.candidates || [])[0] || {}).content;
+        reply = reply && reply.parts ? reply.parts.map(p => p.text || '').join('') : '';
+        if (!reply) err = 'Gemini không trả lời (có thể ảnh bị chặn). Anh gửi lại nhé.';
+      }
+    } catch (e) { err = 'Không kết nối được Gemini. Kiểm tra mạng rồi gửi lại.'; }
+    chat = chat.filter(m => m.role !== 'wait');
+    addMsg(err ? { role: 'err', text: err } : { role: 'model', text: reply, t: Date.now() });
+    busy = false; $('aiSend').disabled = false;
+  });
+
+  showKeyBox(!gem.key); renderChat();
 
   renderHist(); renderMixer();
   requestAnimationFrame(sizeCanvas);
