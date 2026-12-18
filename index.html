@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1412">
+<title>Dò Hú</title>
+<style>
+:root{--bg:#0d1412;--panel:#16201d;--line:#24322e;--txt:#e8f0ec;--mute:#8aa39a;--ok:#2f6b57;--okb:#1d3d33;--warn:#c98a2b;--warnb:#3a2a12;--acc:#7ee0b5;--red:#e0675a}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--txt);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:560px;margin:0 auto;padding:12px 12px 40px}
+.top{display:flex;align-items:flex-end;gap:12px;padding:6px 2px 10px}
+.lvl{font-size:40px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-1px;line-height:1}
+.lvl small{font-size:13px;font-weight:500;color:var(--mute);margin-left:4px;letter-spacing:0}
+.sub{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;margin-top:4px}
+.sp{flex:1}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.go{background:var(--acc);color:#06261a;font-weight:700;padding:11px 18px;border-radius:12px}
+.go.on{background:var(--red);color:#fff}
+.card{border-radius:14px;padding:14px;margin:4px 0 12px;background:var(--okb);border:1px solid var(--ok)}
+.card.warn{background:var(--warnb);border-color:var(--warn)}
+.card.err{background:#3a1714;border-color:var(--red)}
+.card h2{margin:0 0 4px;font-size:15px;color:var(--mute);font-weight:600}
+.card .big{font-size:30px;font-weight:800;color:#ffb648;line-height:1.1;margin:2px 0 6px}
+.card p{margin:2px 0}
+canvas{width:100%;height:230px;display:block;background:var(--panel);border-radius:12px}
+.row{display:flex;align-items:center;gap:8px;margin:12px 0}
+.seg{display:flex;background:var(--panel);border-radius:10px;padding:3px;gap:3px}
+.seg button{padding:7px 14px;border-radius:8px;background:transparent;color:var(--mute)}
+.seg button.on{background:#4a3a8c;color:#fff}
+.lab{color:var(--mute);font-size:13px}
+.tabs{display:flex;gap:6px;margin:8px 0 12px;border-bottom:1px solid var(--line)}
+.tabs button{background:transparent;padding:10px 12px;color:var(--mute);border-bottom:2px solid transparent}
+.tabs button.on{color:var(--txt);border-color:var(--acc)}
+h3{font-size:15px;margin:16px 0 8px;display:flex;align-items:center;gap:8px}
+h3 .sp{flex:1}
+.lk{background:transparent;color:var(--acc);font-size:13px;padding:4px}
+.lk.dang{color:var(--red)}
+ul.hist{list-style:none;margin:0;padding:0}
+.hist li{background:var(--panel);border-radius:12px;padding:10px 12px;margin-bottom:8px;display:grid;grid-template-columns:1fr auto;gap:2px 8px}
+.hist .f{font-weight:700;font-size:17px}
+.hist .a{font-size:13px;color:var(--mute);grid-column:1/2}
+.hist .x{grid-row:1/3;grid-column:2;align-self:center;background:transparent;color:var(--mute);font-size:20px;padding:4px 8px}
+.hist input{grid-column:1/3;margin-top:6px;background:#0f1715;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px}
+.empty{color:var(--mute);font-size:14px;padding:6px 2px}
+.guide ol{padding-left:20px;margin:0}.guide li{margin-bottom:10px}
+.guide .note{background:var(--panel);border-radius:12px;padding:12px;margin-top:12px;color:var(--mute);font-size:14px}
+b.k{color:var(--acc);font-weight:600}
+select{font:inherit;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px}
+.chip{margin:0 0 10px;flex-wrap:wrap}
+.strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px}
+.strip button{flex:none;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:58px;color:var(--mute);text-align:center;line-height:1.2}
+.strip button b{display:block;color:var(--txt);font-size:14px}
+.strip button i{font-style:normal;font-size:11px}
+.strip button.on{border-color:var(--acc);background:#1d3d33}
+.strip button.has i{color:#ffb648}
+.chan{background:var(--panel);border-radius:14px;padding:12px;margin-bottom:12px}
+.nm{flex:1;font:inherit;font-size:17px;font-weight:700;background:transparent;border:0;border-bottom:1px solid var(--line);color:var(--txt);padding:4px 0}
+.fad input{flex:1;accent-color:var(--acc)}.fad b{min-width:58px;text-align:right;font-variant-numeric:tabular-nums}
+canvas.eq{height:170px;background:#0f1715;margin:6px 0 10px}
+.peq{display:grid;grid-template-columns:auto minmax(0,1.1fr) minmax(0,.7fr) minmax(128px,1.4fr) auto;gap:6px;align-items:center;margin-bottom:8px}
+.peq .n{color:var(--mute);font-size:12px;width:30px;align-self:end;padding-bottom:10px}
+.peq label{display:flex;flex-direction:column;font-size:11px;color:var(--mute)}
+.peq input{width:100%;font:inherit;font-size:16px;background:#0f1715;border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:6px 7px;font-variant-numeric:tabular-nums}
+.peq .gn{display:flex;gap:3px;align-items:end}.peq .gn input{flex:1;min-width:46px;text-align:center;padding:6px 2px}
+.peq .gn button,.btn2{background:#22302c;border-radius:8px;padding:6px 10px;min-width:34px;min-height:36px}
+.peq .x{background:transparent;color:var(--mute);font-size:20px;padding:4px 6px;align-self:end}
+.peq .new{grid-column:1/-1;font-size:12px;color:#ffb648}
+#copyBox{width:100%;height:160px;background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,monospace}
+.hist .c{display:inline-block;background:#22302c;border-radius:6px;padding:0 6px;margin-left:6px;font-size:12px;font-weight:600;color:var(--acc)}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="lvl"><span id="lvl">--,-</span><small>dBFS</small></div>
+      <div class="sub">Leq <span id="leq">--</span> · Max <span id="max">--</span></div>
+    </div>
+    <div class="sp"></div>
+    <button class="go" id="go">Bắt đầu</button>
+  </div>
+
+  <div class="tabs"><button class="on" data-tab="main">Dò hú</button><button data-tab="mixer">Mixer ảo</button><button data-tab="guide">Hướng dẫn</button></div>
+
+  <section id="tab-main">
+    <div class="row chip"><span class="lab">Đang chỉnh kênh</span><select id="actSel"></select><span class="lab" id="actInfo"></span></div>
+    <div class="card" id="card">
+      <h2 id="cardTitle">Chưa bật mic</h2>
+      <div class="big" id="cardHz" hidden></div>
+      <p id="cardL1">Bấm <b>Bắt đầu</b>, cho phép dùng micro, rồi tăng dần âm lượng micro trên mixer. Khi bắt đầu có tiếng ù hoặc rít, app sẽ báo tần số.</p>
+      <p id="cardL2" hidden></p>
+      <p id="cardL3" class="lab" hidden></p>
+    </div>
+
+    <canvas id="cv"></canvas>
+
+    <div class="row"><span class="lab">Độ nhạy</span>
+      <div class="seg" id="sens"><button data-s="cao" class="on">Cao</button><button data-s="vua">Vừa</button><button data-s="thap">Thấp</button></div>
+    </div>
+
+    <h3><span>Các tần số đã hú (<span id="cnt">0</span>)</span><span class="sp"></span><button class="lk" id="clr">Xoá hết</button></h3>
+    <ul class="hist" id="hist"></ul>
+    <div class="empty" id="empty">Chưa có tần số nào.</div>
+  </section>
+
+  <section id="tab-mixer" hidden>
+    <div class="strip" id="strip"></div>
+    <div class="chan">
+      <div class="row"><input id="chName" class="nm" aria-label="Tên kênh"><span class="lab" id="chId"></span></div>
+      <div class="row fad"><span class="lab">Fader an toàn</span><input type="range" id="fader" min="-40" max="10" step="1"><b id="faderV"></b></div>
+      <canvas id="eq" class="eq"></canvas>
+      <div id="peqs"></div>
+      <div class="row"><button class="btn2" id="addPeq">+ Thêm PEQ</button><span class="sp"></span><button class="lk dang" id="rstCh">Xoá hết PEQ kênh này</button></div>
+    </div>
+    <div class="card warn" id="mainSug" hidden></div>
+    <div class="row"><button class="go" id="copy">Chép bảng thông số</button><span class="lab" id="copyMsg"></span></div>
+    <textarea id="copyBox" readonly hidden></textarea>
+  </section>
+
+  <section id="tab-guide" class="guide" hidden>
+    <h3>Chống hú từng bước (mixer Sinlab A20pro)</h3>
+    <ol>
+      <li>Đặt điện thoại hoặc laptop chạy app ở <b>giữa hội trường</b>, gần chỗ khán giả ngồi.</li>
+      <li>Kéo fader Main về mức sử dụng bình thường. Mỗi lần chỉ <b>mở một mic</b>, cầm hoặc đặt mic ở đúng chỗ người nói sẽ đứng.</li>
+      <li>Bấm <b>Bắt đầu</b>, rồi tăng fader của kênh mic đó <b>thật chậm</b>.</li>
+      <li>Khi app báo hú (thẻ màu cam), <b>hạ fader xuống một chút ngay</b> để hết hú.</li>
+      <li>Vào phần EQ của kênh mic đó (hoặc EQ đường ra Main nếu tần số đó hú ở mọi mic). Dùng <b>PEQ</b>: đặt đúng tần số app báo, Q 8–10, cắt số dB app gợi ý. Nếu chỉ có EQ 31 băng thì kéo nút app chỉ.</li>
+      <li>Tăng fader tiếp. Lặp lại cho tần số hú tiếp theo. Thường cắt <b>3–5 tần số</b> là đủ, đừng cắt quá nhiều kẻo tiếng mỏng.</li>
+      <li>Xong một mic thì ghi chú tên mic trong danh sách (vd "CH1 mic cầm tay"), rồi làm mic kế tiếp.</li>
+      <li>Cuối cùng lùi fader mỗi mic xuống <b>khoảng 3–6 dB</b> so với mức vừa hết hú để có khoảng an toàn.</li>
+    </ol>
+    <div class="note">
+      <b class="k">Mẹo:</b> Tần số thấp (100–300 Hz) thường do mic gần loa hoặc phòng vang, tần số cao (2–8 kHz) hay gặp ở mic cổ ngỗng và mic cầm tay hướng vào loa. Đổi vị trí loa hoặc mic đôi khi hiệu quả hơn cắt EQ.<br><br>
+      <b class="k">Lưu ý:</b> Mic điện thoại không chuẩn như mic đo. Tần số app báo dùng để định hướng; mức cắt cuối cùng nên nghe lại bằng tai.
+    </div>
+  </section>
+</div>
+<script>/* Dò Hú — logic thuần (không đụng DOM), dùng chung cho trình duyệt và test Node */
+(function (G) {
+  'use strict';
+  const BANDS = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800,
+    1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000];
+  const LABELS = ['20', '25', '31.5', '40', '50', '63', '80', '100', '125', '160', '200', '250', '315', '400', '500', '630', '800',
+    '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k', '16k', '20k'];
+  const SENS = { cao: 12, vua: 16, thap: 20 };
+  const MIN_LEVEL = -70, F_LO = 60, F_HI = 16000;
+
+  const oct = (a, b) => Math.abs(Math.log2(a / b));
+
+  function nearestIdx(hz) {
+    let best = 0, bd = Infinity;
+    for (let i = 0; i < BANDS.length; i++) { const d = oct(hz, BANDS[i]); if (d < bd) { bd = d; best = i; } }
+    return best;
+  }
+  const nearestBand = hz => BANDS[nearestIdx(hz)];
+  const bandLabel = hz => LABELS[nearestIdx(hz)];
+  const cutDb = prom => (prom <= 15 ? 3 : prom <= 22 ? 4 : 6);
+
+  function median(arr) {
+    if (!arr.length) return -Infinity;
+    arr.sort((a, b) => a - b);
+    return arr[arr.length >> 1];
+  }
+
+  function detectPeaks(db, binHz, sens) {
+    const thr = SENS[sens] || SENS.cao;
+    const n = db.length;
+    const iLo = Math.max(2, Math.ceil(F_LO / binHz));
+    const iHi = Math.min(n - 3, Math.floor(F_HI / binHz));
+    const found = [];
+    for (let i = iLo; i <= iHi; i++) {
+      const v = db[i];
+      if (v < MIN_LEVEL || !(v >= db[i - 1] && v > db[i + 1])) continue;
+      const f = i * binHz;
+      // hẹp: ở ±1/12 octave phải thấp hơn đỉnh ≥ 6 dB
+      const w = Math.max(2, Math.round(f * (Math.pow(2, 1 / 12) - 1) / binHz));
+      if (i - w < 0 || i + w >= n) continue;
+      if (db[i - w] > v - 6 || db[i + w] > v - 6) continue;
+      // nền xung quanh: trung vị trong ±1/3 octave, bỏ phần ±1/12 octave quanh đỉnh
+      const a = Math.max(0, Math.floor(f * Math.pow(2, -1 / 3) / binHz));
+      const b = Math.min(n - 1, Math.ceil(f * Math.pow(2, 1 / 3) / binHz));
+      const step = Math.max(1, Math.floor((b - a) / 96));
+      const s = [];
+      for (let k = a; k <= b; k += step) if (k < i - w || k > i + w) s.push(db[k]);
+      const prom = v - median(s);
+      if (prom < thr) continue;
+      const y0 = db[i - 1], y2 = db[i + 1], den = y0 - 2 * v + y2;
+      const d = den !== 0 ? 0.5 * (y0 - y2) / den : 0;
+      found.push({ hz: (i + d) * binHz, db: v, prom });
+    }
+    found.sort((x, y) => y.prom - x.prom);
+    const out = [];
+    for (const p of found) {
+      if (out.some(q => oct(q.hz, p.hz) < 1 / 12)) continue;
+      out.push(p);
+      if (out.length === 3) break;
+    }
+    return out;
+  }
+
+  class Tracker {
+    constructor(holdMs = 300) { this.hold = holdMs; this.tracks = []; }
+    update(peaks, t) {
+      this.tracks = this.tracks.filter(k => t - k.last <= (k.fired ? 1000 : 250));
+      const fire = [];
+      for (const p of peaks) {
+        let k = this.tracks.find(k => oct(k.hz, p.hz) <= 1 / 24);
+        if (!k) { k = { hz: p.hz, start: t, last: t, fired: false }; this.tracks.push(k); }
+        k.hz = p.hz; k.last = t;
+        if (!k.fired && t - k.start >= this.hold) { k.fired = true; fire.push(p); }
+      }
+      return fire;
+    }
+  }
+
+  function mergeHistory(list, p, t, ch) {
+    const cut = cutDb(p.prom);
+    const out = list.map(x => ({ ...x }));
+    const x = out.find(x => oct(x.hz, p.hz) <= 1 / 12 && (x.ch || '') === (ch || ''));
+    if (x) {
+      x.hz = p.hz; x.count += 1; x.maxCut = Math.max(x.maxCut, cut); x.last = t;
+    } else {
+      out.push({ hz: p.hz, count: 1, maxCut: cut, first: t, last: t, note: '', ch: ch || '' });
+    }
+    out.sort((a, b) => b.last - a.last);
+    return out;
+  }
+
+  function fmtHz(hz) {
+    return hz >= 1000 ? (hz / 1000).toFixed(2).replace('.', ',') + ' kHz' : Math.round(hz) + ' Hz';
+  }
+
+  function advice(hz, prom) {
+    const cut = cutDb(prom), label = bandLabel(hz), band = nearestBand(hz);
+    return {
+      band, label, cut,
+      text: `EQ 31 băng: kéo nút ${label} xuống ${cut} dB`,
+      peq: `PEQ: ${Math.round(hz)} Hz, Q 8–10, cắt ${cut} dB`
+    };
+  }
+
+  // ---------- mixer ảo ----------
+  const MAX_PEQ = 6, MAX_CUT = 12, Q_DEF = 9;
+
+  // Đáp tuyến biên độ của bộ lọc peaking (RBJ cookbook), trả về dB
+  function peqGainDb(f, b, sr = 48000) {
+    const A = Math.pow(10, b.gain / 40), w0 = 2 * Math.PI * b.hz / sr, al = Math.sin(w0) / (2 * b.q);
+    const b0 = 1 + al * A, b1 = -2 * Math.cos(w0), b2 = 1 - al * A;
+    const a0 = 1 + al / A, a1 = b1, a2 = 1 - al / A;
+    const w = 2 * Math.PI * f / sr, c1 = Math.cos(w), c2 = Math.cos(2 * w), s1 = Math.sin(w), s2 = Math.sin(2 * w);
+    const nr = b0 + b1 * c1 + b2 * c2, ni = -(b1 * s1 + b2 * s2);
+    const dr = a0 + a1 * c1 + a2 * c2, di = -(a1 * s1 + a2 * s2);
+    return 10 * Math.log10((nr * nr + ni * ni) / (dr * dr + di * di));
+  }
+  const curveDb = (f, peq) => peq.reduce((s, b) => s + peqGainDb(f, b), 0);
+
+  const newChannel = (id, name) => ({ id, name, fader: 0, peq: [] });
+  function defaultMixer() {
+    const ch = [['CH1', 'Mic cầm tay 1'], ['CH2', 'Mic cầm tay 2'], ['CH3', 'Mic cầm tay 3'], ['CH4', 'Mic cầm tay 4'],
+      ['CH8', 'Mic cổ ngỗng 1'], ['CH9', 'Mic cổ ngỗng 2'], ['CH10', 'Mic cổ ngỗng 3'], ['CH12', 'Laptop'], ['MAIN', 'Tổng (Main)']];
+    return { active: 'CH1', channels: ch.map(([i, n]) => newChannel(i, n)) };
+  }
+
+  function applyFeedback(ch, hz, cut) {
+    const c = { ...ch, peq: ch.peq.map(b => ({ ...b })) };
+    const b = c.peq.find(b => oct(b.hz, hz) <= 1 / 12);
+    if (b) { b.gain = Math.max(b.gain - 2, -MAX_CUT); return { ch: c, action: 'deepened', band: b }; }
+    if (c.peq.length >= MAX_PEQ) return { ch: c, action: 'full' };
+    const nb = { hz: Math.round(hz), q: Q_DEF, gain: -cut };
+    c.peq.push(nb); c.peq.sort((x, y) => x.hz - y.hz);
+    return { ch: c, action: 'added', band: nb };
+  }
+
+  function mainSuggestions(m) {
+    const all = [];
+    m.channels.filter(c => c.id !== 'MAIN').forEach(c => c.peq.forEach(b => all.push({ hz: b.hz, ch: c.id })));
+    const main = (m.channels.find(c => c.id === 'MAIN') || { peq: [] }).peq;
+    const out = [];
+    for (const a of all) {
+      if (out.some(o => oct(o.hz, a.hz) <= 1 / 12) || main.some(b => oct(b.hz, a.hz) <= 1 / 12)) continue;
+      const chs = [...new Set(all.filter(x => oct(x.hz, a.hz) <= 1 / 12).map(x => x.ch))];
+      if (chs.length >= 2) out.push({ hz: a.hz, chs });
+    }
+    return out;
+  }
+
+  function exportText(m) {
+    const lines = ['THÔNG SỐ CHỐNG HÚ — mixer Sinlab A20pro'];
+    m.channels.filter(c => c.peq.length || c.fader !== 0).forEach(c => {
+      lines.push('', `${c.id} · ${c.name} · fader ${c.fader} dB`);
+      c.peq.forEach((b, i) => lines.push(`  PEQ ${i + 1}: ${b.hz} Hz · Q ${b.q} · ${b.gain} dB`));
+    });
+    return lines.join('\n');
+  }
+
+  G.DoHu = { BANDS, LABELS, SENS, bandLabel, nearestBand, cutDb, detectPeaks, Tracker, mergeHistory, advice, fmtHz,
+    MAX_PEQ, MAX_CUT, Q_DEF, peqGainDb, curveDb, newChannel, defaultMixer, applyFeedback, mainSuggestions, exportText };
+})(typeof globalThis !== 'undefined' ? globalThis : window);
+</script>
+<script>(function () {
+  'use strict';
+  const D = window.DoHu;
+  const $ = id => document.getElementById(id);
+  const KEY = 'dohu.v1';
+  const F_MIN = 20, F_MAX = 20000, DB_MIN = -110, DB_MAX = -10;
+
+  let ctx = null, stream = null, an = null, freq = null, td = null, raf = 0, t0 = 0;
+  let sens = 'cao', tracker = new D.Tracker(300), hold = null;
+  let energy = 0, frames = 0, maxDb = -Infinity, lastFire = null, clrArmed = 0;
+  let wake = null;
+  let hist = [], mixer = D.defaultMixer(), lastAct = '';
+  (function load() {
+    try {
+      const v = JSON.parse(localStorage.getItem(KEY) || '{}');
+      if (v.sens) sens = v.sens;
+      if (Array.isArray(v.hist)) hist = v.hist;
+      if (v.mixer && Array.isArray(v.mixer.channels)) mixer = v.mixer;
+    } catch (e) { }
+  })();
+  function save() { try { localStorage.setItem(KEY, JSON.stringify({ sens, hist, mixer })); } catch (e) { } }
+  const actCh = () => mixer.channels.find(c => c.id === mixer.active) || mixer.channels[0];
+  const fmt1 = v => (isFinite(v) ? v.toFixed(1).replace('.', ',') : '--');
+
+  // ---------- giao diện ----------
+  function setCard(kind, title, hz, l1, l2, l3) {
+    const c = $('card');
+    c.className = 'card' + (kind ? ' ' + kind : '');
+    $('cardTitle').textContent = title;
+    $('cardHz').hidden = !hz; $('cardHz').textContent = hz || '';
+    $('cardL1').innerHTML = l1 || ''; $('cardL1').hidden = !l1;
+    $('cardL2').textContent = l2 || ''; $('cardL2').hidden = !l2;
+    $('cardL3').textContent = l3 || ''; $('cardL3').hidden = !l3;
+  }
+  const idleCard = () => setCard('', 'Chưa thấy hú', '', 'Tăng dần âm lượng micro. Khi bắt đầu có tiếng ù hoặc rít, app sẽ báo tần số.');
+
+  function renderHist() {
+    const ul = $('hist'); ul.textContent = '';
+    $('cnt').textContent = hist.length; $('empty').hidden = hist.length > 0;
+    hist.forEach((h, i) => {
+      const a = D.advice(h.hz, h.maxCut >= 6 ? 30 : h.maxCut >= 4 ? 20 : 10);
+      const li = document.createElement('li');
+      li.innerHTML = `<div class="f"></div><button class="x" aria-label="Xoá">×</button><div class="a"></div><input placeholder="Ghi chú (vd: CH1 mic cầm tay)">`;
+      li.querySelector('.f').textContent = D.fmtHz(h.hz) + (h.count > 1 ? `  ·  ${h.count} lần` : '');
+      if (h.ch) { const t = document.createElement('span'); t.className = 'c'; t.textContent = h.ch; li.querySelector('.f').appendChild(t); }
+      li.querySelector('.a').textContent = `Nút ${a.label}: −${h.maxCut} dB  ·  PEQ ${Math.round(h.hz)} Hz, Q 8–10`;
+      const inp = li.querySelector('input'); inp.value = h.note || '';
+      inp.addEventListener('input', () => { hist[i].note = inp.value; save(); });
+      li.querySelector('.x').addEventListener('click', () => { hist.splice(i, 1); save(); renderHist(); });
+      ul.appendChild(li);
+    });
+  }
+
+  $('clr').addEventListener('click', () => {
+    const b = $('clr');
+    if (!hist.length) return;
+    if (Date.now() - clrArmed < 3000) { hist = []; save(); renderHist(); b.textContent = 'Xoá hết'; b.classList.remove('dang'); clrArmed = 0; return; }
+    clrArmed = Date.now(); b.textContent = 'Bấm lần nữa để xoá'; b.classList.add('dang');
+    setTimeout(() => { if (Date.now() - clrArmed >= 2900) { b.textContent = 'Xoá hết'; b.classList.remove('dang'); } }, 3000);
+  });
+
+  document.querySelectorAll('#sens button').forEach(b => {
+    b.classList.toggle('on', b.dataset.s === sens);
+    b.addEventListener('click', () => {
+      sens = b.dataset.s; save();
+      document.querySelectorAll('#sens button').forEach(x => x.classList.toggle('on', x === b));
+    });
+  });
+  document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+    ['main', 'mixer', 'guide'].forEach(t => { $('tab-' + t).hidden = b.dataset.tab !== t; });
+    sizeCanvas(); renderMixer();
+  }));
+
+  // ---------- vẽ phổ ----------
+  const cv = $('cv'), g = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1;
+  function sizeCanvas() {
+    dpr = window.devicePixelRatio || 1;
+    W = cv.clientWidth; H = cv.clientHeight;
+    if (!W) return;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    drawFrame(null);
+  }
+  window.addEventListener('resize', sizeCanvas);
+  const PADL = 30, PADB = 18;
+  const xOf = f => PADL + (W - PADL - 4) * Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN);
+  const yOf = d => 4 + (H - PADB - 4) * (DB_MAX - d) / (DB_MAX - DB_MIN);
+
+  function drawGrid() {
+    g.fillStyle = '#16201d'; g.fillRect(0, 0, W, H);
+    g.font = '10px system-ui'; g.fillStyle = '#6f8a80'; g.strokeStyle = '#24322e'; g.lineWidth = 1;
+    for (let d = -100; d <= -20; d += 10) {
+      const y = Math.round(yOf(d)) + .5; g.beginPath(); g.moveTo(PADL, y); g.lineTo(W, y); g.stroke();
+      g.fillText(d, 2, y + 3);
+    }
+    [[20, '20'], [50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k'], [20000, '20k']].forEach(([f, l]) => {
+      const x = Math.round(xOf(f)) + .5; g.beginPath(); g.moveTo(x, 4); g.lineTo(x, H - PADB); g.stroke();
+      g.fillText(l, Math.min(x - 6, W - 20), H - 5);
+    });
+    g.strokeStyle = 'rgba(255,182,72,.55)'; g.setLineDash([3, 3]);
+    hist.forEach(h => { const x = Math.round(xOf(h.hz)) + .5; g.beginPath(); g.moveTo(x, 4); g.lineTo(x, H - PADB); g.stroke(); });
+    g.setLineDash([]);
+  }
+  function plot(arr, binHz, color, width) {
+    g.strokeStyle = color; g.lineWidth = width; g.beginPath();
+    let started = false, lastX = -1, acc = -Infinity;
+    const iA = Math.max(1, Math.floor(F_MIN / binHz)), iB = Math.min(arr.length - 1, Math.ceil(F_MAX / binHz));
+    for (let i = iA; i <= iB; i++) {
+      const x = Math.round(xOf(i * binHz));
+      acc = Math.max(acc, arr[i]);
+      if (x === lastX) continue;
+      const y = yOf(Math.max(DB_MIN, Math.min(DB_MAX, acc)));
+      started ? g.lineTo(x, y) : (g.moveTo(x, y), started = true);
+      lastX = x; acc = -Infinity;
+    }
+    g.stroke();
+  }
+  function drawFrame(binHz) {
+    if (!W) return;
+    drawGrid();
+    if (!freq || !binHz) return;
+    plot(hold, binHz, 'rgba(126,224,181,.35)', 1);
+    plot(freq, binHz, '#7ee0b5', 1.5);
+  }
+
+  // ---------- âm thanh ----------
+  async function start() {
+    if (!window.isSecureContext || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setCard('err', 'Không mở được micro', '', 'Trình duyệt chỉ cho dùng micro khi trang mở qua <b>https://</b> hoặc mở file trực tiếp trên máy. Hãy mở bằng link artifact hoặc tải file về máy rồi mở bằng Chrome.');
+      return;
+    }
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    } catch (e) {
+      const denied = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError');
+      setCard('err', 'Không mở được micro', '', denied
+        ? 'Anh đã chặn quyền micro. Bấm biểu tượng ổ khoá cạnh địa chỉ trang → cho phép <b>Micro</b>, rồi bấm Bắt đầu lại.'
+        : 'Không tìm thấy micro hoặc micro đang bị app khác dùng. (' + (e && e.name || 'lỗi') + ')');
+      return;
+    }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    ctx = new AC();
+    if (ctx.state === 'suspended') await ctx.resume();
+    an = ctx.createAnalyser();
+    an.fftSize = 16384; an.smoothingTimeConstant = 0.5; an.minDecibels = DB_MIN; an.maxDecibels = DB_MAX;
+    ctx.createMediaStreamSource(stream).connect(an);
+    freq = new Float32Array(an.frequencyBinCount); hold = new Float32Array(an.frequencyBinCount).fill(DB_MIN);
+    td = new Float32Array(2048);
+    energy = 0; frames = 0; maxDb = -Infinity; tracker = new D.Tracker(300); lastFire = null; t0 = performance.now();
+    try { if (navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); } catch (e) { }
+    $('go').textContent = 'Dừng'; $('go').classList.add('on');
+    idleCard();
+    loop();
+  }
+  function stop() {
+    cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(t => t.stop());
+    if (ctx) ctx.close();
+    try { if (wake) wake.release(); } catch (e) { }
+    stream = ctx = an = null; wake = null;
+    $('go').textContent = 'Bắt đầu'; $('go').classList.remove('on');
+  }
+  $('go').addEventListener('click', () => (stream ? stop() : start()));
+
+  function loop() {
+    raf = requestAnimationFrame(loop);
+    const now = performance.now(), binHz = ctx.sampleRate / an.fftSize;
+    an.getFloatFrequencyData(freq);
+    an.getFloatTimeDomainData(td);
+    let s = 0; for (let i = 0; i < td.length; i++) s += td[i] * td[i];
+    const ms = s / td.length, lv = 10 * Math.log10(ms + 1e-12);
+    energy += ms; frames++; maxDb = Math.max(maxDb, lv);
+    $('lvl').textContent = fmt1(Math.max(-99.9, lv));
+    $('leq').textContent = fmt1(10 * Math.log10(energy / frames + 1e-12));
+    $('max').textContent = fmt1(maxDb);
+    for (let i = 0; i < freq.length; i++) {
+      if (!isFinite(freq[i])) freq[i] = DB_MIN;
+      hold[i] = Math.max(freq[i], hold[i] - 0.4);
+    }
+
+    const peaks = D.detectPeaks(freq, binHz, sens);
+    const fired = tracker.update(peaks, now);
+    if (fired.length) {
+      const p = fired[0];
+      hist = D.mergeHistory(hist, p, Date.now(), mixer.active);
+      const r = D.applyFeedback(actCh(), p.hz, D.cutDb(p.prom));
+      mixer.channels = mixer.channels.map(c => (c.id === r.ch.id ? r.ch : c));
+      lastAct = r.action === 'added' ? `Đã thêm PEQ ${r.band.hz} Hz, ${r.band.gain} dB vào ${mixer.active} (Mixer ảo).`
+        : r.action === 'deepened' ? `${mixer.active} đã có nút này, cắt sâu thêm còn ${r.band.gain} dB.`
+        : `${mixer.active} đã đủ ${D.MAX_PEQ} nút PEQ. Nên hạ fader hoặc đổi vị trí mic.`;
+      newBand = r.band || null;
+      save(); renderHist(); renderMixer();
+      lastFire = { p, at: now, active: true };
+      try { navigator.vibrate && navigator.vibrate(120); } catch (e) { }
+    }
+    if (lastFire) {
+      const still = peaks.some(q => Math.abs(Math.log2(q.hz / lastFire.p.hz)) <= 1 / 24);
+      if (still) lastFire.seen = now;
+      const a = D.advice(lastFire.p.hz, lastFire.p.prom);
+      const gone = (now - (lastFire.seen || lastFire.at)) / 1000;
+      if (gone < 0.4) setCard('warn', 'ĐANG HÚ', D.fmtHz(lastFire.p.hz), '', a.text + '.', a.peq + '. Hạ fader mic xuống một chút rồi cắt EQ. ' + lastAct);
+      else if (gone < 20) setCard('warn', 'Vừa hết hú', D.fmtHz(lastFire.p.hz), '', a.text + '.', a.peq + `. Hết hú ${Math.round(gone)} giây trước. ` + lastAct);
+      else { lastFire = null; idleCard(); }
+    }
+    drawFrame(binHz);
+    if (!$('tab-mixer').hidden) drawEq(binHz);
+  }
+
+  // ---------- mixer ảo ----------
+  let newBand = null, rstArmed = 0;
+  const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function setCh(c) { mixer.channels = mixer.channels.map(x => (x.id === c.id ? c : x)); save(); }
+
+  function renderMixer() {
+    const sel = $('actSel');
+    sel.innerHTML = mixer.channels.map(c => `<option value="${esc(c.id)}">${esc(c.id)} · ${esc(c.name)}</option>`).join('');
+    sel.value = mixer.active;
+    const a = actCh();
+    $('actInfo').textContent = `${a.peq.length}/${D.MAX_PEQ} PEQ`;
+    $('strip').innerHTML = mixer.channels.map(c =>
+      `<button data-id="${esc(c.id)}" class="${c.id === mixer.active ? 'on' : ''} ${c.peq.length ? 'has' : ''}"><b>${esc(c.id)}</b><i>${c.peq.length ? c.peq.length + ' PEQ' : '—'}</i></button>`).join('');
+    $('strip').querySelectorAll('button').forEach(b => b.addEventListener('click', () => { mixer.active = b.dataset.id; newBand = null; save(); renderMixer(); }));
+    $('chId').textContent = a.id;
+    if (document.activeElement !== $('chName')) $('chName').value = a.name;
+    $('fader').value = a.fader; $('faderV').textContent = (a.fader > 0 ? '+' : '') + a.fader + ' dB';
+    $('peqs').innerHTML = a.peq.length ? a.peq.map((b, i) => `
+      <div class="peq" data-i="${i}">
+        <span class="n">PEQ ${i + 1}</span>
+        <label>Tần số (Hz)<input type="number" inputmode="numeric" data-k="hz" min="20" max="20000" value="${b.hz}"></label>
+        <label>Q<input type="number" inputmode="decimal" data-k="q" min="0.3" max="20" step="0.5" value="${b.q}"></label>
+        <label>Gain (dB)<span class="gn"><button data-d="-1" aria-label="Giảm">−</button><input type="number" inputmode="numeric" data-k="gain" min="-12" max="12" value="${b.gain}"><button data-d="1" aria-label="Tăng">+</button></span></label>
+        <button class="x" aria-label="Xoá PEQ">×</button>
+        ${newBand && newBand.hz === b.hz ? '<span class="new">↑ vừa thêm/cắt sâu do phát hiện hú</span>' : ''}
+      </div>`).join('') : '<div class="empty">Kênh này chưa có PEQ. Bật dò hú ở tab Dò hú, app sẽ tự điền khi bắt được hú.</div>';
+    $('peqs').querySelectorAll('.peq').forEach(row => {
+      const i = +row.dataset.i;
+      row.querySelectorAll('input').forEach(inp => inp.addEventListener('change', () => {
+        const c = actCh(), b = c.peq[i], k = inp.dataset.k;
+        let v = parseFloat(String(inp.value).replace(',', '.'));
+        if (!isFinite(v)) { renderMixer(); return; }
+        if (k === 'hz') v = Math.round(Math.min(20000, Math.max(20, v)));
+        if (k === 'q') v = Math.min(20, Math.max(0.3, v));
+        if (k === 'gain') v = Math.round(Math.min(12, Math.max(-12, v)));
+        b[k] = v; c.peq.sort((x, y) => x.hz - y.hz); setCh(c); renderMixer();
+      }));
+      row.querySelectorAll('.gn button').forEach(btn => btn.addEventListener('click', () => {
+        const c = actCh(); c.peq[i].gain = Math.min(12, Math.max(-12, c.peq[i].gain + +btn.dataset.d)); setCh(c); renderMixer();
+      }));
+      row.querySelector('.x').addEventListener('click', () => { const c = actCh(); c.peq.splice(i, 1); setCh(c); renderMixer(); });
+    });
+    $('addPeq').disabled = a.peq.length >= D.MAX_PEQ;
+    renderMainSug();
+    drawEq(ctx && an ? ctx.sampleRate / an.fftSize : null);
+  }
+
+  $('actSel').addEventListener('change', e => { mixer.active = e.target.value; newBand = null; save(); renderMixer(); });
+  $('chName').addEventListener('input', e => { const c = actCh(); c.name = e.target.value; setCh(c); });
+  $('chName').addEventListener('change', renderMixer);
+  $('fader').addEventListener('input', e => { const c = actCh(); c.fader = +e.target.value; $('faderV').textContent = (c.fader > 0 ? '+' : '') + c.fader + ' dB'; setCh(c); });
+  $('addPeq').addEventListener('click', () => {
+    const c = actCh(); if (c.peq.length >= D.MAX_PEQ) return;
+    c.peq.push({ hz: 1000, q: D.Q_DEF, gain: -3 }); c.peq.sort((x, y) => x.hz - y.hz); setCh(c); renderMixer();
+  });
+  $('rstCh').addEventListener('click', () => {
+    const b = $('rstCh');
+    if (Date.now() - rstArmed < 3000) { const c = actCh(); c.peq = []; setCh(c); rstArmed = 0; b.textContent = 'Xoá hết PEQ kênh này'; renderMixer(); return; }
+    rstArmed = Date.now(); b.textContent = 'Bấm lần nữa để xoá';
+    setTimeout(() => { if (Date.now() - rstArmed >= 2900) b.textContent = 'Xoá hết PEQ kênh này'; }, 3000);
+  });
+
+  function renderMainSug() {
+    const s = D.mainSuggestions(mixer), box = $('mainSug');
+    box.hidden = !s.length; if (!s.length) return;
+    box.innerHTML = '<h2>Gợi ý chuyển sang MAIN</h2>' + s.map((x, i) =>
+      `<p>${esc(D.fmtHz(x.hz))} hú ở ${esc(x.chs.join(', '))}. Cắt một lần ở MAIN thay vì từng kênh. <button class="lk" data-i="${i}">Chuyển sang MAIN</button></p>`).join('');
+    box.querySelectorAll('button').forEach(btn => btn.addEventListener('click', () => {
+      const x = s[+btn.dataset.i], near = b => Math.abs(Math.log2(b.hz / x.hz)) <= 1 / 12;
+      let gain = 0;
+      mixer.channels.forEach(c => { if (x.chs.includes(c.id)) { c.peq.filter(near).forEach(b => { gain = Math.min(gain, b.gain); }); c.peq = c.peq.filter(b => !near(b)); } });
+      const m = mixer.channels.find(c => c.id === 'MAIN');
+      if (m.peq.length < D.MAX_PEQ) { m.peq.push({ hz: x.hz, q: D.Q_DEF, gain }); m.peq.sort((a, b) => a.hz - b.hz); }
+      save(); renderMixer();
+    }));
+  }
+
+  $('copy').addEventListener('click', async () => {
+    const t = D.exportText(mixer), box = $('copyBox');
+    try { await navigator.clipboard.writeText(t); $('copyMsg').textContent = 'Đã chép, dán vào Zalo hoặc ghi chú.'; box.hidden = true; }
+    catch (e) { box.value = t; box.hidden = false; box.focus(); box.select(); $('copyMsg').textContent = 'Không chép tự động được, anh giữ tay vào ô dưới để chép.'; }
+  });
+
+  const eq = $('eq'), eg = eq.getContext('2d');
+  let EW = 0, EH = 0;
+  function drawEq(binHz) {
+    if ($('tab-mixer').hidden) return;
+    const w = eq.clientWidth, h = eq.clientHeight;
+    if (!w) return;
+    if (w !== EW || h !== EH) { EW = w; EH = h; eq.width = Math.round(w * dpr); eq.height = Math.round(h * dpr); eg.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    const L = 30, B = 16, xf = f => L + (EW - L - 4) * Math.log(f / F_MIN) / Math.log(F_MAX / F_MIN), yd = d => 4 + (EH - B - 4) * (15 - d) / 30;
+    eg.fillStyle = '#0f1715'; eg.fillRect(0, 0, EW, EH);
+    eg.font = '10px system-ui'; eg.fillStyle = '#6f8a80'; eg.strokeStyle = '#24322e'; eg.lineWidth = 1;
+    [12, 6, 0, -6, -12].forEach(d => { const y = Math.round(yd(d)) + .5; eg.beginPath(); eg.moveTo(L, y); eg.lineTo(EW, y); eg.stroke(); eg.fillText((d > 0 ? '+' : '') + d, 2, y + 3); });
+    [[100, '100'], [1000, '1k'], [10000, '10k']].forEach(([f, l]) => { const x = Math.round(xf(f)) + .5; eg.beginPath(); eg.moveTo(x, 4); eg.lineTo(x, EH - B); eg.stroke(); eg.fillText(l, x - 8, EH - 4); });
+    if (freq && binHz) { // nền phổ đang nghe
+      eg.fillStyle = 'rgba(126,224,181,.12)'; eg.beginPath(); eg.moveTo(L, EH - B);
+      for (let px = L; px <= EW; px += 2) {
+        const f = F_MIN * Math.pow(F_MAX / F_MIN, (px - L) / (EW - L - 4)), i = Math.min(freq.length - 1, Math.round(f / binHz));
+        eg.lineTo(px, EH - B - (EH - B - 4) * Math.max(0, (freq[i] - DB_MIN) / (DB_MAX - DB_MIN)));
+      }
+      eg.lineTo(EW, EH - B); eg.fill();
+    }
+    const a = actCh();
+    eg.strokeStyle = '#ffb648'; eg.lineWidth = 2; eg.beginPath();
+    for (let px = L; px <= EW - 4; px++) {
+      const f = F_MIN * Math.pow(F_MAX / F_MIN, (px - L) / (EW - L - 4)), y = yd(Math.max(-15, Math.min(15, D.curveDb(f, a.peq))));
+      px === L ? eg.moveTo(px, y) : eg.lineTo(px, y);
+    }
+    eg.stroke();
+    eg.fillStyle = '#ffb648';
+    a.peq.forEach((b, i) => { const x = xf(b.hz), y = yd(Math.max(-15, b.gain)); eg.beginPath(); eg.arc(x, y, 4, 0, 7); eg.fill(); eg.fillText(i + 1, x - 3, y + 15); });
+  }
+
+  renderHist(); renderMixer();
+  requestAnimationFrame(sizeCanvas);
+})();
+</script>
+</body>
+</html>
