@@ -264,7 +264,7 @@ button.go { padding: 2px 8px; font-size: 12px; border-color: #1f5fbf; color: #1f
   </style>
   <div class="sheet">
     <header><div class="grab"></div>
-      <div class="brand"><span class="logo"></span><b>PokeCatch Helper</b> <span class="mute" title="Phiên bản">0.8.5</span></div>
+      <div class="brand"><span class="logo"></span><b>PokeCatch Helper</b> <span class="mute" title="Phiên bản">0.8.6</span></div>
       <div class="row"><button id="refresh">Làm mới</button><button id="update" title="Tải bản mới nhất">Cập nhật</button><button id="half" title="Thu thấp / kéo cao">↕</button><button id="close" title="Thu nhỏ (tiện ích vẫn chạy)">✕</button></div>
     </header>
     <nav><button data-tab="dex" class="on">Pokédex</button><button data-tab="teams">Đội hình</button><button data-tab="berries">Trái cây</button></nav>
