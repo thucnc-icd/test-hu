@@ -96,7 +96,17 @@ public class MainActivity extends Activity {
 
     private void openFrom(Intent i) {
         Uri d = i != null ? i.getData() : null;
-        web.loadUrl(d != null && isGame(d) ? d.toString() : HOME);
+        if (d == null || !isGame(d)) { web.loadUrl(HOME); return; }
+        String url = d.toString();
+        String frag = d.getEncodedFragment();
+        if (frag != null && (frag.contains("access_token") || frag.contains("error"))) {
+            // Link đăng nhập trả về dạng ...app/#access_token=...: nếu trang game đang mở sẵn thì
+            // WebView chỉ đổi phần # mà không tải lại, game không thấy phiên. Thêm ?pch=… để tải lại hẳn.
+            String base = url.substring(0, url.indexOf('#'));
+            url = base + (base.contains("?") ? "&" : "?") + "pch=" + System.currentTimeMillis() + "#" + frag;
+            Toast.makeText(this, "Đang đăng nhập vào game…", Toast.LENGTH_SHORT).show();
+        }
+        web.loadUrl(url);
     }
 
     /**
