@@ -20,6 +20,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
+      # giữ cố định khoá ký giữa các lần build để bản mới cài đè được bản cũ
+      - uses: actions/cache@v4
+        with:
+          path: ~/.android/debug.keystore
+          key: pch-debug-keystore-v1
       - name: Signing key (nếu đã thêm vào Secrets)
         env:
           KS: ${{ secrets.PCH_KEYSTORE }}

@@ -99,13 +99,23 @@ public class MainActivity extends Activity {
         web.loadUrl(d != null && isGame(d) ? d.toString() : HOME);
     }
 
+    /**
+     * Mở trang đăng nhập bằng app Chrome riêng (không dùng Chrome nhúng trong app, vì Chrome nhúng
+     * không trả link pokecatch-online.app về lại app đã mở nó). Đăng nhập xong, Chrome mở link game
+     * kèm phiên đăng nhập bằng app này (cần bật "Thêm đường liên kết" pokecatch-online.app trong Cài đặt).
+     */
     private void openLogin(Uri u) {
-        Toast.makeText(this, "Đăng nhập bằng Chrome, xong sẽ tự quay lại app", Toast.LENGTH_LONG).show();
-        try {
-            new CustomTabsIntent.Builder().build().launchUrl(this, u);
-        } catch (Exception e) {
-            try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) { }
+        Toast.makeText(this, "Đăng nhập trong Chrome, xong sẽ tự quay lại app", Toast.LENGTH_LONG).show();
+        Intent i = new Intent(Intent.ACTION_VIEW, u).addCategory(Intent.CATEGORY_BROWSABLE)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        for (String pkg : new String[]{"com.android.chrome", "com.chrome.beta", null}) {
+            try {
+                if (pkg != null) i.setPackage(pkg); else i.setPackage(null);
+                startActivity(i);
+                return;
+            } catch (Exception ignored) { }
         }
+        try { new CustomTabsIntent.Builder().build().launchUrl(this, u); } catch (Exception ignored) { }
     }
 
     @Override
