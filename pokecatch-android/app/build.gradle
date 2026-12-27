@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'app.thucnc.pokecatch'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'app.thucnc.pokecatch'
+        minSdk 24
+        targetSdk 35
+        versionCode 904
+        versionName '0.9.4'
+    }
+    signingConfigs {
+        release {
+            def ks = System.getenv('PCH_KS')
+            if (ks) { storeFile file(ks); storePassword System.getenv('PCH_KS_PASS'); keyAlias 'pch'; keyPassword System.getenv('PCH_KS_PASS') }
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig System.getenv('PCH_KS') ? signingConfigs.release : signingConfigs.debug }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+dependencies { implementation 'androidx.browser:browser:1.8.0' }

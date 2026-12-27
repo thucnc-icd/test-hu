@@ -1,0 +1,38 @@
+name: PokeCatch Helper APK
+on:
+  push:
+    branches: [pokecatch-helper]
+    paths: ['pokecatch-android/**', '.github/workflows/pch-apk.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: pokecatch-android
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.10.2'
+      - name: Signing key (nếu đã thêm vào Secrets)
+        env:
+          KS: ${{ secrets.PCH_KEYSTORE }}
+        run: if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/pch.jks"; echo "PCH_KS=$RUNNER_TEMP/pch.jks" >> "$GITHUB_ENV"; fi
+      - name: Build APK
+        env:
+          PCH_KS_PASS: ${{ secrets.PCH_KS_PASS }}
+        run: gradle --no-daemon assembleRelease
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep versionName app/build.gradle | sed -E "s/.*'(.*)'.*/\1/")
+          cp app/build/outputs/apk/release/app-release.apk PokeCatchHelper.apk
+          gh release delete "pch-apk-$V" -y --cleanup-tag || true
+          gh release create "pch-apk-$V" PokeCatchHelper.apk --target "${{ github.sha }}" -t "PokeCatch Helper app $V" -n "App Android PokeCatch Helper $V" --prerelease
