@@ -20,19 +20,24 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.10.2'
-      # giữ cố định khoá ký giữa các lần build để bản mới cài đè được bản cũ
+      # Khoá ký riêng, tạo 1 lần rồi giữ trong cache của repo (không công khai) để bản mới cài đè được bản cũ
       - uses: actions/cache@v4
         with:
-          path: ~/.android/debug.keystore
-          key: pch-debug-keystore-v1
-      - name: Signing key (nếu đã thêm vào Secrets)
+          path: ~/pch-ks
+          key: pch-signing-key-v2
+      - name: Signing key
         env:
           KS: ${{ secrets.PCH_KEYSTORE }}
-        run: if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/pch.jks"; echo "PCH_KS=$RUNNER_TEMP/pch.jks" >> "$GITHUB_ENV"; fi
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/pch.jks"; echo "PCH_KS=$RUNNER_TEMP/pch.jks" >> "$GITHUB_ENV"; exit 0; fi
+          mkdir -p ~/pch-ks
+          [ -f ~/pch-ks/pch.jks ] || keytool -genkeypair -keystore ~/pch-ks/pch.jks -alias pch -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=PokeCatch Helper"
+          echo "PCH_KS=$HOME/pch-ks/pch.jks" >> "$GITHUB_ENV"
+          echo "PCH_KS_PASS_DEFAULT=android" >> "$GITHUB_ENV"
       - name: Build APK
         env:
-          PCH_KS_PASS: ${{ secrets.PCH_KS_PASS }}
-        run: gradle --no-daemon assembleRelease
+          PCH_KS_PASS_SECRET: ${{ secrets.PCH_KS_PASS }}
+        run: PCH_KS_PASS="${PCH_KS_PASS_SECRET:-$PCH_KS_PASS_DEFAULT}" gradle --no-daemon assembleRelease
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
